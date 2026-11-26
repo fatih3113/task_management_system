@@ -13,6 +13,7 @@ import {
   TaskStatus,
 } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { TaskStatusLogsService } from '../task_status_logs/task_status_logs.service.js';
 
 // Perpindahan status yang diizinkan (aturan bisnis 4.2)
 const STATUS_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
@@ -29,6 +30,7 @@ export class TasksService {
     private readonly taskRepository: Repository<Task>,
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
+    private readonly taskStatusLogsService: TaskStatusLogsService,
   ) {}
 
   async findAll(query: FindTasksQueryDto): Promise<Task[]> {
@@ -65,7 +67,7 @@ export class TasksService {
 
     if (project.status === 'completed') {
       throw new BadRequestException(
-        `Tugas tidak dapat dibuat pada proyek "${project.name}" yang berstatus completed`,
+        `Tugas tidak dapat dibuat pada proyek "${project.nama}" yang berstatus completed`,
       );
     }
 
@@ -77,10 +79,20 @@ export class TasksService {
       description: dto.description ?? null,
       priority: dto.priority ?? 'medium',
       dueDate: dto.dueDate ? dto.dueDate.slice(0, 10) : null,
+      maxAssignees: dto.maxAssignees ?? 5,
       status: 'todo',
     });
 
     const saved = await this.taskRepository.save(task);
+
+    // Catat log status awal
+    await this.taskStatusLogsService.createLog(
+      saved.id,
+      '-',
+      'todo',
+      'Tugas baru dibuat',
+    );
+
     return this.findOne(saved.id);
   }
 
@@ -89,9 +101,13 @@ export class TasksService {
 
     if (dto.dueDate !== undefined) this.assertDueDateNotPast(dto.dueDate);
 
+    let statusChanged = false;
+    const oldStatus = task.status;
+
     if (dto.status !== undefined && dto.status !== task.status) {
       await this.assertStatusTransition(task, dto.status as TaskStatus);
       task.status = dto.status;
+      statusChanged = true;
     }
 
     if (dto.title !== undefined) task.title = dto.title;
@@ -100,6 +116,16 @@ export class TasksService {
     if (dto.dueDate !== undefined) task.dueDate = dto.dueDate.slice(0, 10);
 
     await this.taskRepository.save(task);
+
+    // Catat log jika status berubah
+    if (statusChanged) {
+      await this.taskStatusLogsService.createLog(
+        id,
+        oldStatus,
+        task.status,
+      );
+    }
+
     return this.findOne(id);
   }
 

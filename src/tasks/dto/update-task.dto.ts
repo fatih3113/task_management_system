@@ -3,7 +3,7 @@ import { IsIn, IsOptional } from 'class-validator';
 import { CreateTaskDto, TASK_STATUSES } from './create-task.dto.js';
 
 export class UpdateTaskDto extends PartialType(
-  OmitType(CreateTaskDto, ['projectId'] as const),
+  OmitType(CreateTaskDto, ['projectId', 'status'] as const),
 ) {
   @IsOptional()
   @IsIn(TASK_STATUSES, {

@@ -42,7 +42,7 @@ export class ProjectsService {
 
     const project = this.projectRepository.create({
       teamId: dto.teamId,
-      name: dto.name,
+      nama: dto.nama,
       description: dto.description ?? null,
       startDate: dto.startDate ? dto.startDate.slice(0, 10) : null,
       endDate: dto.endDate ? dto.endDate.slice(0, 10) : null,
@@ -70,7 +70,7 @@ export class ProjectsService {
 
     this.assertDateRange(effectiveStart, effectiveEnd);
 
-    if (dto.name !== undefined) project.name = dto.name;
+    if (dto.nama !== undefined) project.nama = dto.nama;
     if (dto.description !== undefined) project.description = dto.description;
     if (dto.status !== undefined) project.status = dto.status;
     if (dto.startDate !== undefined) project.startDate = dto.startDate.slice(0, 10);
@@ -87,7 +87,7 @@ export class ProjectsService {
     }
 
     await this.projectRepository.remove(project);
-    return { message: `Project "${project.name}" berhasil dihapus` };
+    return { message: `Project "${project.nama}" berhasil dihapus` };
   }
 
   private assertDateRange(start?: string, end?: string): void {

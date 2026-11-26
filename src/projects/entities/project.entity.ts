@@ -14,7 +14,7 @@ export class Project {
   id: number;
 
   @Column({ length: 150 })
-  name: string;
+  nama: string;
 
   @Column({ type: 'text', nullable: true })
   description: string | null;

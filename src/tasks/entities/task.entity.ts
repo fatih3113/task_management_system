@@ -28,6 +28,10 @@ export class Task {
   @Column({ type: 'date', nullable: true })
   dueDate: string | null;
 
+  /** Maks anggota yang bisa di-assign ke task ini (seperti stok produk). Default 5. */
+  @Column({ type: 'int', default: 5 })
+  maxAssignees: number;
+
   @Column()
   projectId: number;
 

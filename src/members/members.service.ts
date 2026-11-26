@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -53,7 +54,7 @@ export class MembersService {
 
     const member = this.memberRepository.create({
       teamId: dto.teamId,
-      name: dto.name,
+      nama: dto.nama,
       email: dto.email,
       role: dto.role,
     });
@@ -80,14 +81,14 @@ export class MembersService {
       const totalAssignments = await this.countAssignments(id);
       if (totalAssignments > 0) {
         throw new ConflictException(
-          `Member "${member.name}" tidak dapat dipindahkan ke tim lain karena masih memiliki ${totalAssignments} penugasan`,
+          `Member "${member.nama}" tidak dapat dipindahkan ke tim lain karena masih memiliki ${totalAssignments} penugasan`,
         );
       }
 
       member.teamId = dto.teamId;
     }
 
-    if (dto.name !== undefined) member.name = dto.name;
+    if (dto.nama !== undefined) member.nama = dto.nama;
     if (dto.email !== undefined) member.email = dto.email;
     if (dto.role !== undefined) member.role = dto.role;
 
@@ -106,15 +107,18 @@ export class MembersService {
     const totalAssignments = await this.countAssignments(id);
     if (totalAssignments > 0) {
       throw new ConflictException(
-        `Member "${member.name}" tidak dapat dihapus karena masih memiliki ${totalAssignments} penugasan`,
+        `Member "${member.nama}" tidak dapat dihapus karena masih memiliki ${totalAssignments} penugasan`,
       );
     }
 
     await this.memberRepository.remove(member);
-    return { message: `Member "${member.name}" berhasil dihapus` };
+    return { message: `Member "${member.nama}" berhasil dihapus` };
   }
 
   private async assertTeamExists(teamId: number): Promise<void> {
+    if (teamId === undefined || teamId === null) {
+      throw new BadRequestException('teamId tidak boleh kosong');
+    }
     const exists = await this.teamRepository.exists({ where: { id: teamId } });
     if (!exists) {
       throw new NotFoundException(`Team dengan id ${teamId} tidak ditemukan`);

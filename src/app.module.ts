@@ -6,6 +6,7 @@ import { TeamsModule } from './teams/teams.module.js';
 import { MembersModule } from './members/members.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
 import { TaskAssignmentsModule } from './task_assignments/task_assignments.module.js';
+import { TaskStatusLogsModule } from './task_status_logs/task_status_logs.module.js';
 
 @Module({
   imports: [
@@ -31,11 +32,8 @@ import { TaskAssignmentsModule } from './task_assignments/task_assignments.modul
     ProjectsModule,
     MembersModule,
     TasksModule,
-    TaskAssignmentsModule,     
-    // TaskAssignmentsModule, // tambahkan setelah modul TaskAssignments selesai
-
-    // yang kurang 1 ini
-
+    TaskAssignmentsModule,
+    TaskStatusLogsModule,
   ],
 })
 export class AppModule { }

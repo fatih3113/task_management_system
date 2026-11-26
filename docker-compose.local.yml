@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: uts-db
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: uts_db
+    volumes:
+      - uts_data:/var/lib/postgresql/data
+
+volumes:
+  uts_data:

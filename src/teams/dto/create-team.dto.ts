@@ -8,8 +8,8 @@ import {
 export class CreateTeamDto {
   @IsString()
   @IsNotEmpty({ message: 'Nama tim tidak boleh kosong' })
-  @MaxLength(100, { message: 'Nama tim maksimal 100 karakter' })
-  name: string;
+  @MaxLength(50, { message: 'Nama tim maksimal 50 karakter' })
+  nama: string;
 
   @IsOptional()
   @IsString()

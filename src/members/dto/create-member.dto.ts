@@ -25,7 +25,7 @@ export class CreateMemberDto {
   @IsString()
   @IsNotEmpty({ message: 'Nama anggota tidak boleh kosong' })
   @MaxLength(100, { message: 'Nama anggota maksimal 100 karakter' })
-  name: string;
+  nama: string;
 
   @Transform(trimLower)
   @IsEmail({}, { message: 'Format email tidak valid' })

@@ -1,4 +1,5 @@
 import {
+  Equals,
   IsDateString,
   IsIn,
   IsInt,
@@ -6,7 +7,9 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -37,6 +40,13 @@ export class CreateTaskDto {
   description?: string;
 
   @IsOptional()
+  @Equals(undefined, {
+    message:
+      'Status tidak boleh diisi saat membuat tugas. Status otomatis "todo"',
+  })
+  status?: string;
+
+  @IsOptional()
   @IsIn(TASK_PRIORITIES, {
     message: `priority harus salah satu dari: ${TASK_PRIORITIES.join(', ')}`,
   })
@@ -45,6 +55,14 @@ export class CreateTaskDto {
   @IsOptional()
   @IsDateString({}, { message: 'dueDate harus berformat YYYY-MM-DD' })
   dueDate?: string;
+
+  /** Maks anggota yang boleh di-assign ke task ini. Default 5, min 1, maks 20. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'maxAssignees harus berupa angka bulat' })
+  @Min(1, { message: 'maxAssignees minimal 1' })
+  @Max(20, { message: 'maxAssignees maksimal 20' })
+  maxAssignees?: number;
 }
 
 export class FindTasksQueryDto {

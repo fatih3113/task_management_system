@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -36,16 +37,19 @@ export class TeamsService {
   }
 
   async create(dto: CreateTeamDto): Promise<Team> {
+    if (!dto.nama) {
+      throw new BadRequestException('Nama tim tidak boleh kosong');
+    }
     const existing = await this.teamRepository.findOne({
-      where: { name: dto.name },
+      where: { nama: dto.nama },
     });
 
     if (existing) {
-      throw new ConflictException(`Tim dengan nama "${dto.name}" sudah ada`);
+      throw new ConflictException(`Tim dengan nama "${dto.nama}" sudah ada`);
     }
 
     const team = this.teamRepository.create({
-      name: dto.name,
+      nama: dto.nama,
       description: dto.description ?? null,
     });
 
@@ -60,16 +64,16 @@ export class TeamsService {
       throw new NotFoundException(`Team dengan id ${id} tidak ditemukan`);
     }
 
-    if (dto.name && dto.name !== team.name) {
+    if (dto.nama && dto.nama !== team.nama) {
       const existing = await this.teamRepository.findOne({
-        where: { name: dto.name },
+        where: { nama: dto.nama },
       });
       if (existing) {
-        throw new ConflictException(`Tim dengan nama "${dto.name}" sudah ada`);
+        throw new ConflictException(`Tim dengan nama "${dto.nama}" sudah ada`);
       }
     }
 
-    if (dto.name !== undefined) team.name = dto.name;
+    if (dto.nama !== undefined) team.nama = dto.nama;
     if (dto.description !== undefined) team.description = dto.description;
 
     await this.teamRepository.save(team);
@@ -89,11 +93,11 @@ export class TeamsService {
 
     if (totalProjects > 0) {
       throw new ConflictException(
-        `Tim "${team.name}" tidak dapat dihapus karena masih memiliki ${totalProjects} proyek`,
+        `Tim "${team.nama}" tidak dapat dihapus karena masih memiliki ${totalProjects} proyek`,
       );
     }
 
     await this.teamRepository.remove(team);
-    return { message: `Tim "${team.name}" berhasil dihapus` };
+    return { message: `Tim "${team.nama}" berhasil dihapus` };
   }
 }

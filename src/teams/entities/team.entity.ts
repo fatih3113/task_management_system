@@ -13,7 +13,7 @@ export class Team {
   id: number;
 
   @Column({ length: 100, unique: true })
-  name: string;
+  nama: string;
 
   @Column({ type: 'text', nullable: true })
   description: string | null;

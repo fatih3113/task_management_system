@@ -14,7 +14,7 @@ export class Member {
   id: number;
 
   @Column({ length: 100 })
-  name: string;
+  nama: string;
 
   @Column({ length: 150, unique: true })
   email: string;
