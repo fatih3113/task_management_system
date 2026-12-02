@@ -18,20 +18,7 @@ cd uts_framework
 pnpm install
 ```
 
-### 3. Konfigurasi Environment
-Buat file `.env` di root project:
-```env
-PORT=3000
-NODE_ENV=development
-
-DB_HOST=localhost
-DB_PORT=5433
-DB_USERNAME=postgres
-DB_PASSWORD=postgres123
-DB_DATABASE=uts_db
-```
-
-### 4. Jalankan Database (Docker)
+### 3. Jalankan Database (Docker)
 ```bash
 docker compose up -d
 ```
@@ -41,7 +28,7 @@ docker compose up -d
 > DROP TABLE IF EXISTS task_status_logs, task_assignments, tasks, projects, members, teams CASCADE;
 > ```
 
-### 5. Jalankan Aplikasi
+### 4. Jalankan Aplikasi
 ```bash
 # Mode development (auto-reload)
 pnpm run start:dev
