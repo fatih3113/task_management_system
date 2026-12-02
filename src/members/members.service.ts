@@ -35,7 +35,7 @@ export class MembersService {
     });
   }
 
-  async findOne(id: number): Promise<Member> {
+  async findOne(id: string): Promise<Member> {
     const member = await this.memberRepository.findOne({
       where: { id },
       relations: { team: true },
@@ -63,7 +63,7 @@ export class MembersService {
     return this.findOne(saved.id);
   }
 
-  async update(id: number, dto: UpdateMemberDto): Promise<Member> {
+  async update(id: string, dto: UpdateMemberDto): Promise<Member> {
     const member = await this.memberRepository.findOne({ where: { id } });
 
     if (!member) {
@@ -96,7 +96,7 @@ export class MembersService {
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
+  async remove(id: string): Promise<{ message: string }> {
     const member = await this.memberRepository.findOne({ where: { id } });
 
     if (!member) {
@@ -115,8 +115,8 @@ export class MembersService {
     return { message: `Member "${member.nama}" berhasil dihapus` };
   }
 
-  private async assertTeamExists(teamId: number): Promise<void> {
-    if (teamId === undefined || teamId === null) {
+  private async assertTeamExists(teamId: string): Promise<void> {
+    if (!teamId) {
       throw new BadRequestException('teamId tidak boleh kosong');
     }
     const exists = await this.teamRepository.exists({ where: { id: teamId } });
@@ -137,7 +137,7 @@ export class MembersService {
    * TaskAssignments dibuat (mengembalikan 0 jika entity belum terdaftar).
    * Pastikan entity TaskAssignment nanti punya kolom `memberId`.
    */
-  private async countAssignments(memberId: number): Promise<number> {
+  private async countAssignments(memberId: string): Promise<number> {
     if (!this.dataSource.hasMetadata('TaskAssignment')) return 0;
 
     return this.dataSource

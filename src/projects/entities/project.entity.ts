@@ -10,8 +10,8 @@ import {
 
 @Entity('projects')
 export class Project {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ length: 150 })
   nama: string;
@@ -28,8 +28,8 @@ export class Project {
   @Column({ type: 'date', nullable: true })
   endDate: string | null;
 
-  @Column()
-  teamId: number;
+  @Column({ type: 'uuid' })
+  teamId: string;
 
   @ManyToOne('Team', 'projects', {
     nullable: false,

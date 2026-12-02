@@ -1,10 +1,7 @@
-import { IsInt, IsOptional, IsPositive, IsString } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class FindTaskStatusLogsQueryDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @IsPositive()
-  taskId?: number;
+  @IsUUID(undefined, { message: 'taskId harus berupa UUID yang valid' })
+  taskId?: string;
 }

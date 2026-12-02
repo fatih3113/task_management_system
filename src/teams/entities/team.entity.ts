@@ -9,8 +9,8 @@ import {
 
 @Entity('teams')
 export class Team {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ length: 100, unique: true })
   nama: string;

@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -25,7 +25,7 @@ export class TeamsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Team> {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Team> {
     return this.teamsService.findOne(id);
   }
 
@@ -37,7 +37,7 @@ export class TeamsController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updateTeamDto: UpdateTeamDto,
   ): Promise<Team> {
     return this.teamsService.update(id, updateTeamDto);
@@ -45,7 +45,7 @@ export class TeamsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<{ message: string }> {
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
     return this.teamsService.remove(id);
   }
 }

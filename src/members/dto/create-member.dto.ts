@@ -1,11 +1,10 @@
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsEmail,
-  IsInt,
   IsNotEmpty,
   IsOptional,
-  IsPositive,
   IsString,
+  IsUUID,
   MaxLength,
 } from 'class-validator';
 
@@ -16,10 +15,8 @@ const trimLower = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim().toLowerCase() : value;
 
 export class CreateMemberDto {
-  @Type(() => Number)
-  @IsInt({ message: 'teamId harus berupa angka' })
-  @IsPositive({ message: 'teamId harus berupa angka positif' })
-  teamId: number;
+  @IsUUID(undefined, { message: 'teamId harus berupa UUID yang valid' })
+  teamId: string;
 
   @Transform(trim)
   @IsString()
@@ -41,8 +38,6 @@ export class CreateMemberDto {
 
 export class FindMembersQueryDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsInt({ message: 'teamId harus berupa angka' })
-  @IsPositive({ message: 'teamId harus berupa angka positif' })
-  teamId?: number;
+  @IsUUID(undefined, { message: 'teamId harus berupa UUID yang valid' })
+  teamId?: string;
 }

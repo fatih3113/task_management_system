@@ -21,7 +21,7 @@ export class TaskStatusLogsService {
     });
   }
 
-  async findByTask(taskId: number): Promise<TaskStatusLog[]> {
+  async findByTask(taskId: string): Promise<TaskStatusLog[]> {
     return this.logRepository.find({
       where: { taskId },
       order: { changedAt: 'ASC' },
@@ -29,7 +29,7 @@ export class TaskStatusLogsService {
   }
 
   async createLog(
-    taskId: number,
+    taskId: string,
     oldStatus: string,
     newStatus: string,
     note?: string,

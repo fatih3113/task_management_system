@@ -9,11 +9,11 @@ import {
 
 @Entity('task_status_logs')
 export class TaskStatusLog {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column()
-  taskId: number;
+  @Column({ type: 'uuid' })
+  taskId: string;
 
   @Column({ type: 'varchar', length: 20 })
   oldStatus: string;

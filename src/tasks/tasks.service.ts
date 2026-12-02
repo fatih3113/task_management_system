@@ -45,7 +45,7 @@ export class TasksService {
     });
   }
 
-  async findOne(id: number): Promise<Task> {
+  async findOne(id: string): Promise<Task> {
     const task = await this.taskRepository.findOne({ where: { id } });
 
     if (!task) {
@@ -96,7 +96,7 @@ export class TasksService {
     return this.findOne(saved.id);
   }
 
-  async update(id: number, dto: UpdateTaskDto): Promise<Task> {
+  async update(id: string, dto: UpdateTaskDto): Promise<Task> {
     const task = await this.findOne(id);
 
     if (dto.dueDate !== undefined) this.assertDueDateNotPast(dto.dueDate);
@@ -129,7 +129,7 @@ export class TasksService {
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
+  async remove(id: string): Promise<{ message: string }> {
     const task = await this.findOne(id);
 
     // task_assignments.task_id memakai ON DELETE CASCADE,
@@ -166,7 +166,7 @@ export class TasksService {
 
   // Memakai nama entity string (sama seperti pola di TeamsService)
   // agar tidak ada circular import dengan modul TaskAssignments.
-  private countAssignments(taskId: number): Promise<number> {
+  private countAssignments(taskId: string): Promise<number> {
     return this.taskRepository.manager
       .getRepository('TaskAssignment')
       .count({ where: { taskId } });

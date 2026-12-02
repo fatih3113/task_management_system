@@ -11,6 +11,10 @@ import {
   CreateTaskAssignmentDto,
   FindTaskAssignmentsQueryDto,
 } from './dto/create-task_assignment.dto.js';
+import { Task } from '../tasks/entities/task.entity.js';
+import { Member } from '../members/entities/member.entity.js';
+import { Project } from '../projects/entities/project.entity.js';
+import { TaskStatusLog } from '../task_status_logs/entities/task_status_log.entity.js';
 
 @Injectable()
 export class TaskAssignmentsService {
@@ -31,7 +35,7 @@ export class TaskAssignmentsService {
     });
   }
 
-  async findOne(id: number): Promise<TaskAssignment> {
+  async findOne(id: string): Promise<TaskAssignment> {
     const assignment = await this.taskAssignmentRepository.findOne({
       where: { id },
     });
@@ -45,52 +49,35 @@ export class TaskAssignmentsService {
     return assignment;
   }
 
-  /**
-   * Flow transaksi atomik (seperti user membeli produk):
-   * 1. Cek task ada & valid        → seperti cek produk tersedia
-   * 2. Cek member ada & satu tim   → seperti cek user valid
-   * 3. Cek slot tersisa            → seperti cek stok produk
-   * 4. Cek duplikat assignment     → seperti cek order sudah ada
-   * 5. Buat assignment (atomic)    → seperti buat order + kurangi stok
-   * 6. Commit → transaksi berhasil
-   */
-  async create(dto: CreateTaskAssignmentDto): Promise<TaskAssignment> {
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-
-    try {
-      const manager = queryRunner.manager;
-
-      // ── LANGKAH 1: Cek task ada (lock baris agar tidak race condition) ──
-      const task: any = await manager.getRepository('Task').findOne({
-        where: { id: dto.taskId },
+  async create(assignmentData: CreateTaskAssignmentDto): Promise<TaskAssignment> {
+    return this.dataSource.transaction(async (manager) => {
+      // 1. member mengambil tugas (cek keberadaan task, member, tim, & kuota)
+      const task = await manager.findOne(Task, {
+        where: { id: assignmentData.taskId },
         lock: { mode: 'pessimistic_write' },
       });
       if (!task) {
         throw new NotFoundException(
-          `Task dengan id ${dto.taskId} tidak ditemukan`,
+          `Task dengan id ${assignmentData.taskId} tidak ditemukan`,
         );
       }
 
-      // ── LANGKAH 2: Cek status task masih bisa diassign ──────────────────
       if (['done', 'cancelled'].includes(task.status)) {
         throw new BadRequestException(
           `Tugas yang berstatus "${task.status}" tidak dapat ditugaskan ke anggota lagi`,
         );
       }
 
-      // ── LANGKAH 3: Cek member ada & satu tim dengan project ─────────────
-      const member: any = await manager.getRepository('Member').findOne({
-        where: { id: dto.memberId },
+      const member = await manager.findOne(Member, {
+        where: { id: assignmentData.memberId },
       });
       if (!member) {
         throw new NotFoundException(
-          `Member dengan id ${dto.memberId} tidak ditemukan`,
+          `Member dengan id ${assignmentData.memberId} tidak ditemukan`,
         );
       }
 
-      const project: any = await manager.getRepository('Project').findOne({
+      const project = await manager.findOne(Project, {
         where: { id: task.projectId },
       });
       if (project && member.teamId !== project.teamId) {
@@ -99,9 +86,11 @@ export class TaskAssignmentsService {
         );
       }
 
-      // ── LANGKAH 4: Cek duplikat assignment ──────────────────────────────
-      const existing = await manager.getRepository('TaskAssignment').findOne({
-        where: { taskId: dto.taskId, memberId: dto.memberId },
+      const existing = await manager.findOne(TaskAssignment, {
+        where: {
+          taskId: assignmentData.taskId,
+          memberId: assignmentData.memberId,
+        },
       });
       if (existing) {
         throw new ConflictException(
@@ -109,55 +98,73 @@ export class TaskAssignmentsService {
         );
       }
 
-      // ── LANGKAH 5: Cek slot tersisa (stok) ──────────────────────────────
-      const currentAssignees = await manager
-        .getRepository('TaskAssignment')
-        .count({ where: { taskId: dto.taskId } });
-
-      if (currentAssignees >= task.maxAssignees) {
+      if (task.maxAssignees <= 0) {
         throw new BadRequestException(
-          `Slot penugasan penuh (maks ${task.maxAssignees} anggota, saat ini ${currentAssignees})`,
+          `Kuota penugasan untuk tugas "${task.title}" sudah habis`,
         );
       }
 
-      // ── LANGKAH 6: Buat assignment & commit ─────────────────────────────
-      const assignment = manager.getRepository('TaskAssignment').create({
-        taskId: dto.taskId,
-        memberId: dto.memberId,
+      // 2. data penugasan (assignment) dibuat & disimpan
+      const assignment = manager.create(TaskAssignment, {
+        taskId: assignmentData.taskId,
+        memberId: assignmentData.memberId,
       });
-      const saved = await manager.getRepository('TaskAssignment').save(assignment);
+      const saveAssignment = await manager.save(assignment);
 
-      await queryRunner.commitTransaction(); // ✅ Transaksi berhasil
+      // 3. data detail / log penugasan dibuat & disimpan
+      const statusLog = manager.create(TaskStatusLog, {
+        taskId: task.id,
+        oldStatus: task.status,
+        newStatus: task.status,
+        note: `Member "${member.nama}" ditugaskan ke tugas "${task.title}"`,
+      });
+      await manager.save(statusLog);
 
-      return this.findOne((saved as any).id);
-    } catch (err) {
-      await queryRunner.rollbackTransaction(); // ❌ Transaksi gagal, rollback
-      throw err;
-    } finally {
-      await queryRunner.release();
-    }
+      // 4. kuota (slot) tugas dikurangi
+      task.maxAssignees = task.maxAssignees - 1;
+      await manager.save(task);
+
+      // 5. transaksi berhasil (otomatis commit jika tidak ada error)
+      return saveAssignment;
+    });
   }
 
-  async remove(id: number): Promise<{ message: string }> {
-    const assignment = await this.findOne(id);
-    const manager = this.taskAssignmentRepository.manager;
-
-    const task: any = await manager.getRepository('Task').findOne({
-      where: { id: assignment.taskId },
-    });
-
-    if (task && task.status === 'in_progress') {
-      const totalAssignments = await this.taskAssignmentRepository.count({
-        where: { taskId: assignment.taskId },
+  async remove(id: string): Promise<{ message: string }> {
+    return this.dataSource.transaction(async (manager) => {
+      const assignment = await manager.findOne(TaskAssignment, {
+        where: { id },
       });
-      if (totalAssignments <= 1) {
-        throw new ConflictException(
-          'Penanggung jawab terakhir tidak dapat dihapus dari tugas yang sedang in_progress',
+      if (!assignment) {
+        throw new NotFoundException(
+          `Penugasan dengan id ${id} tidak ditemukan`,
         );
       }
-    }
 
-    await this.taskAssignmentRepository.remove(assignment);
-    return { message: `Penugasan dengan id ${id} berhasil dihapus` };
+      const task = await manager.findOne(Task, {
+        where: { id: assignment.taskId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      if (task && task.status === 'in_progress') {
+        const totalAssignments = await manager.count(TaskAssignment, {
+          where: { taskId: assignment.taskId },
+        });
+        if (totalAssignments <= 1) {
+          throw new ConflictException(
+            'Penanggung jawab terakhir tidak dapat dihapus dari tugas yang sedang in_progress',
+          );
+        }
+      }
+
+      await manager.remove(assignment);
+
+      // Kembalikan kuota (slot) tugas saat penugasan dihapus
+      if (task) {
+        task.maxAssignees = task.maxAssignees + 1;
+        await manager.save(task);
+      }
+
+      return { message: `Penugasan dengan id ${id} berhasil dihapus` };
+    });
   }
 }

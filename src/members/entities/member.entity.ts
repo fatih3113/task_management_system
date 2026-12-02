@@ -10,8 +10,8 @@ import {
 
 @Entity('members')
 export class Member {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ length: 100 })
   nama: string;
@@ -22,8 +22,8 @@ export class Member {
   @Column({ length: 50 })
   role: string;
 
-  @Column()
-  teamId: number;
+  @Column({ type: 'uuid' })
+  teamId: string;
 
   // members (N) -> (1) teams, ON DELETE RESTRICT
   @ManyToOne('Team', 'members', {

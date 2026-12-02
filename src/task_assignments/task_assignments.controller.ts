@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Query,
 } from '@nestjs/common';
@@ -31,7 +31,7 @@ export class TaskAssignmentsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<TaskAssignment> {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<TaskAssignment> {
     return this.taskAssignmentsService.findOne(id);
   }
 
@@ -46,7 +46,7 @@ export class TaskAssignmentsController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ message: string }> {
     return this.taskAssignmentsService.remove(id);
   }

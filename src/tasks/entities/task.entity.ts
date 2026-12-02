@@ -10,8 +10,8 @@ import {
 
 @Entity('tasks')
 export class Task {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column({ length: 200 })
   title: string;
@@ -32,8 +32,8 @@ export class Task {
   @Column({ type: 'int', default: 5 })
   maxAssignees: number;
 
-  @Column()
-  projectId: number;
+  @Column({ type: 'uuid' })
+  projectId: string;
 
   @ManyToOne('Project', {
     nullable: false,

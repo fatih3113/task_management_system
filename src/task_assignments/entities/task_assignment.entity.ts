@@ -12,14 +12,14 @@ import {
 @Entity('task_assignments')
 @Index(['taskId', 'memberId'], { unique: true }) // Constraint 4.1: UNIQUE (task_id, member_id)
 export class TaskAssignment {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-  @Column()
-  taskId: number;
+  @Column({ type: 'uuid' })
+  taskId: string;
 
-  @Column()
-  memberId: number;
+  @Column({ type: 'uuid' })
+  memberId: string;
 
   @CreateDateColumn({ name: 'assigned_at' })
   assignedAt: Date;

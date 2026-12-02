@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -29,7 +29,7 @@ export class MembersController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Member> {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Member> {
     return this.membersService.findOne(id);
   }
 
@@ -41,7 +41,7 @@ export class MembersController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updateMemberDto: UpdateMemberDto,
   ): Promise<Member> {
     return this.membersService.update(id, updateMemberDto);
@@ -49,7 +49,7 @@ export class MembersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<{ message: string }> {
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
     return this.membersService.remove(id);
   }
 }

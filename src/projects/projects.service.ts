@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -27,7 +28,7 @@ export class ProjectsService {
     });
   }
 
-  async findOne(id: number): Promise<Project> {
+  async findOne(id: string): Promise<Project> {
     const project = await this.projectRepository.findOne({ where: { id } });
 
     if (!project) {
@@ -38,6 +39,13 @@ export class ProjectsService {
   }
 
   async create(dto: CreateProjectDto): Promise<Project> {
+    const teamExists = await this.projectRepository.manager
+      .getRepository('Team')
+      .exists({ where: { id: dto.teamId } });
+    if (!teamExists) {
+      throw new NotFoundException(`Team dengan id ${dto.teamId} tidak ditemukan`);
+    }
+
     this.assertDateRange(dto.startDate, dto.endDate);
 
     const project = this.projectRepository.create({
@@ -53,7 +61,7 @@ export class ProjectsService {
     return this.findOne(saved.id);
   }
 
-  async update(id: number, dto: UpdateProjectDto): Promise<Project> {
+  async update(id: string, dto: UpdateProjectDto): Promise<Project> {
     const project = await this.projectRepository.findOne({ where: { id } });
     if (!project) {
       throw new NotFoundException(`Project dengan id ${id} tidak ditemukan`);
@@ -80,10 +88,20 @@ export class ProjectsService {
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
+  async remove(id: string): Promise<{ message: string }> {
     const project = await this.projectRepository.findOne({ where: { id } });
     if (!project) {
       throw new NotFoundException(`Project dengan id ${id} tidak ditemukan`);
+    }
+
+    const totalTasks = await this.projectRepository.manager
+      .getRepository('Task')
+      .count({ where: { projectId: id } });
+
+    if (totalTasks > 0) {
+      throw new ConflictException(
+        `Project "${project.nama}" tidak dapat dihapus karena masih memiliki ${totalTasks} tugas`,
+      );
     }
 
     await this.projectRepository.remove(project);

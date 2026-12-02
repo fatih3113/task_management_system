@@ -1,24 +1,21 @@
-import { IsInt, IsNotEmpty, IsOptional } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsNotEmpty, IsOptional, IsUUID } from 'class-validator';
 
 export class CreateTaskAssignmentDto {
-  @IsNotEmpty()
-  @IsInt()
-  taskId: number;
+  @IsNotEmpty({ message: 'taskId tidak boleh kosong' })
+  @IsUUID(undefined, { message: 'taskId harus berupa UUID yang valid' })
+  taskId: string;
 
-  @IsNotEmpty()
-  @IsInt()
-  memberId: number;
+  @IsNotEmpty({ message: 'memberId tidak boleh kosong' })
+  @IsUUID(undefined, { message: 'memberId harus berupa UUID yang valid' })
+  memberId: string;
 }
 
 export class FindTaskAssignmentsQueryDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  taskId?: number;
+  @IsUUID(undefined, { message: 'taskId harus berupa UUID yang valid' })
+  taskId?: string;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  memberId?: number;
+  @IsUUID(undefined, { message: 'memberId harus berupa UUID yang valid' })
+  memberId?: string;
 }

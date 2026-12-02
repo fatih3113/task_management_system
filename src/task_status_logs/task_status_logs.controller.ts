@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { TaskStatusLogsService } from './task_status_logs.service.js';
 import { TaskStatusLog } from './entities/task_status_log.entity.js';
 import { FindTaskStatusLogsQueryDto } from './dto/create-task_status_log.dto.js';
@@ -14,7 +14,7 @@ export class TaskStatusLogsController {
 
   @Get('task/:taskId')
   findByTask(
-    @Param('taskId', ParseIntPipe) taskId: number,
+    @Param('taskId', ParseUUIDPipe) taskId: string,
   ): Promise<TaskStatusLog[]> {
     return this.taskStatusLogsService.findByTask(taskId);
   }

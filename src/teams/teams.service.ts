@@ -23,7 +23,7 @@ export class TeamsService {
     });
   }
 
-  async findOne(id: number): Promise<Team> {
+  async findOne(id: string): Promise<Team> {
     const team = await this.teamRepository.findOne({
       where: { id },
       relations: { projects: true },
@@ -57,7 +57,7 @@ export class TeamsService {
     return this.findOne(saved.id);
   }
 
-  async update(id: number, dto: UpdateTeamDto): Promise<Team> {
+  async update(id: string, dto: UpdateTeamDto): Promise<Team> {
     const team = await this.teamRepository.findOne({ where: { id } });
 
     if (!team) {
@@ -80,7 +80,7 @@ export class TeamsService {
     return this.findOne(id);
   }
 
-  async remove(id: number): Promise<{ message: string }> {
+  async remove(id: string): Promise<{ message: string }> {
     const team = await this.teamRepository.findOne({ where: { id } });
 
     if (!team) {
@@ -94,6 +94,16 @@ export class TeamsService {
     if (totalProjects > 0) {
       throw new ConflictException(
         `Tim "${team.nama}" tidak dapat dihapus karena masih memiliki ${totalProjects} proyek`,
+      );
+    }
+
+    const totalMembers = await this.teamRepository.manager
+      .getRepository('Member')
+      .count({ where: { teamId: id } });
+
+    if (totalMembers > 0) {
+      throw new ConflictException(
+        `Tim "${team.nama}" tidak dapat dihapus karena masih memiliki ${totalMembers} anggota`,
       );
     }
 

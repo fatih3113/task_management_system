@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -26,7 +26,7 @@ export class ProjectsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Promise<Project> {
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Project> {
     return this.projectsService.findOne(id);
   }
 
@@ -37,7 +37,7 @@ export class ProjectsController {
 
   @Patch(':id')
   update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updateProjectDto: UpdateProjectDto,
   ): Promise<Project> {
     return this.projectsService.update(id, updateProjectDto);
@@ -45,7 +45,7 @@ export class ProjectsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  remove(@Param('id', ParseIntPipe) id: number): Promise<{ message: string }> {
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
     return this.projectsService.remove(id);
   }
 }

@@ -5,8 +5,8 @@ import {
   IsInt,
   IsNotEmpty,
   IsOptional,
-  IsPositive,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -25,10 +25,8 @@ export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
 export class CreateTaskDto {
-  @Type(() => Number)
-  @IsInt({ message: 'projectId harus berupa angka' })
-  @IsPositive({ message: 'projectId harus berupa angka positif' })
-  projectId: number;
+  @IsUUID(undefined, { message: 'projectId harus berupa UUID yang valid' })
+  projectId: string;
 
   @IsString()
   @IsNotEmpty({ message: 'Judul tugas tidak boleh kosong' })
@@ -67,10 +65,8 @@ export class CreateTaskDto {
 
 export class FindTasksQueryDto {
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @IsPositive()
-  projectId?: number;
+  @IsUUID(undefined, { message: 'projectId harus berupa UUID yang valid' })
+  projectId?: string;
 
   @IsOptional()
   @IsIn(TASK_STATUSES, {
